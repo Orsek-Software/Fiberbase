@@ -1,0 +1,89 @@
+Sub Fiberbase()
+
+    Dim wb As Workbook
+    Dim ws As Worksheet
+    Dim sheetName As String
+    Dim companyName As String
+    Dim fiberName As String
+    Dim fiberContent As String
+    Dim preparation As String
+    Dim grams As Double
+    Dim ounces As Double
+    Dim quantity As Long
+    Dim costPerUnit As Double
+    Dim comments As String
+    Dim colorway As String
+    Dim goodbye As String
+
+    Set wb = ThisWorkbook  ' Reference the current workbook
+
+    ' Get sheet name from user input
+    sheetName = InputBox("Welcome to Fiberbase (Modded). To start, enter the name of this fiber stash entry.")
+
+    ' Basic error handling for empty input
+    If sheetName = "" Then Exit Sub
+
+    ' Create a new worksheet
+    Set ws = wb.Worksheets.Add
+
+    ' Rename the new worksheet (Handle error if sheet name already exists)
+    On Error Resume Next
+    ws.Name = sheetName
+    If Err.Number <> 0 Then
+        MsgBox "A sheet with this name already exists. We will use the default name."
+        Err.Clear
+    End If
+    On Error GoTo 0
+
+    ' --- Gather Input ---
+    companyName = InputBox("Enter the Dyer, Farm, or Company name:")
+    
+    ' Changed "Yarn Weight" to "Fiber Content" (e.g., Merino, BFL, Silk blend)
+    fiberContent = InputBox("Enter Fiber Content/Breed (e.g. 100% Merino, Corriedale/Silk):")
+    
+    ' Changed "Yards" to "Preparation" (e.g., Roving, Top, Batts, Rolags)
+    preparation = InputBox("Enter Fiber Preparation (e.g. Top, Roving, Batt, Raw Fleece):")
+    
+    grams = InputBox("Enter Grams per braid/unit:")
+    
+    ' FIXED MATH: Original code divided by 453.59 (which converts to Pounds). 
+    ' To convert Grams to Ounces, divide by 28.35.
+    ounces = grams / 28.3495
+    
+    quantity = InputBox("How many braids/bumps do you have in stock?")
+    costPerUnit = InputBox("Enter the cost per braid/unit ($USD):")
+    comments = InputBox("Enter any spinning notes (e.g. 'Spin thin for socks'):")
+    colorway = InputBox("Finally, enter the Colorway name.")
+
+    ' --- Create Headers ---
+    ws.Range("A1").Value = "Source/Dyer"
+    ws.Range("B1").Value = "Fiber Name" ' Added this column so the name is in the grid, not just the tab
+    ws.Range("C1").Value = "Content/Breed"
+    ws.Range("D1").Value = "Prep"
+    ws.Range("E1").Value = "Grams"
+    ws.Range("F1").Value = "Ounces"
+    ws.Range("G1").Value = "Qty Stock"
+    ws.Range("H1").Value = "Cost/Unit"
+    ws.Range("I1").Value = "Notes"
+    ws.Range("J1").Value = "Colorway"
+
+    ' --- Write Data ---
+    ws.Range("A2").Value = companyName
+    ws.Range("B2").Value = sheetName
+    ws.Range("C2").Value = fiberContent
+    ws.Range("D2").Value = preparation
+    ws.Range("E2").Value = grams
+    ' Format Ounces to 2 decimal places for readability
+    ws.Range("F2").Value = Format(ounces, "0.00")
+    ws.Range("G2").Value = quantity
+    ws.Range("H2").Value = costPerUnit
+    ws.Range("I2").Value = comments
+    ws.Range("J2").Value = colorway
+
+    ' Add bold formatting to headers
+    ws.Range("A1:J1").Font.Bold = True
+    ws.Columns("A:J").AutoFit
+
+    goodbye = InputBox("Fiber stashed successfully! Happy Spinning!")
+
+End Sub
